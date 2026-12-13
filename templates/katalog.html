@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Katalog buketa{% endblock %}
+{% block content %}
+<h1>Katalog buketa</h1>
+<table border="1" cellpadding="6">
+    <thead>
+        <tr><th>Naziv</th><th>Opis</th><th>Cena (RSD)</th></tr>
+    </thead>
+    <tbody>
+        {% for buket in buketi %}
+        <tr>
+            <td>{{ buket.naziv_buketa }}</td>
+            <td>{{ buket.opis }}</td>
+            <td>{{ "%.2f" | format(buket.cena) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">Trenutno nema buketa u katalogu.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

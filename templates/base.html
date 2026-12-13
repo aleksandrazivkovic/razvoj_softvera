@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="sr">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Latica{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <h1>Cvećara Latica</h1>
+    </header>
+    <nav>
+        <a href="{{ url_for('pocetna') }}">Katalog buketa</a>
+    </nav>
+    <main>
+        {% for poruka in get_flashed_messages() %}
+            <p><strong>{{ poruka }}</strong></p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
