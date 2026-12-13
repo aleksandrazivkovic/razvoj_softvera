@@ -2,20 +2,64 @@
 <html lang="sr">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Latica{% endblock %}</title>
+    <style>
+        body { font-family: Georgia, 'Times New Roman', serif; margin: 0; color: #4a3a4f;
+               background-color: #fff5f8;
+               background-image: radial-gradient(#f6d3e0 2px, transparent 2px),
+                                 radial-gradient(#ead9f3 2px, transparent 2px);
+               background-size: 36px 36px; background-position: 0 0, 18px 18px; }
+        header { background: linear-gradient(90deg, #d86b9a, #a76bc9); color: white;
+                 padding: 22px 24px; text-align: center; border-bottom: 5px solid #f3c6da; }
+        header h1 { margin: 0; font-size: 34px; letter-spacing: 2px; font-weight: normal;
+                    color: white; border: 0; padding: 0; }
+        header p { margin: 4px 0 0; font-style: italic; opacity: .9; }
+        nav { background: #fbe3ee; padding: 12px 24px; text-align: center; }
+        nav a { color: #8a3a66; margin: 0 14px; text-decoration: none; font-weight: bold;
+                padding: 6px 14px; border-radius: 20px; }
+        nav a:hover { background: #d86b9a; color: white; }
+        main { max-width: 900px; margin: 28px auto; padding: 24px 30px; background: white;
+               border-radius: 16px; border: 2px solid #f3c6da;
+               box-shadow: 0 6px 18px rgba(168, 90, 140, .15); }
+        h1 { color: #a0407a; font-weight: normal; border-bottom: 2px dotted #f3c6da; padding-bottom: 8px; }
+        a { color: #a0407a; }
+        table { border-collapse: separate; border-spacing: 0; width: 100%;
+                border: 1px solid #f0c9da; border-radius: 10px; overflow: hidden; }
+        th { background: #f6d3e0; color: #7a2f5a; text-align: left; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #f7e1ea; }
+        tr:nth-child(even) td { background: #fff8fb; }
+        label { display: block; margin-bottom: 14px; font-weight: bold; color: #7a2f5a; }
+        input, select { box-sizing: border-box; display: block; width: 100%; max-width: 420px; padding: 9px;
+                        margin-top: 4px; border: 1px solid #e3b5cc; border-radius: 8px;
+                        font-family: inherit; background: #fffafc; }
+        input:focus, select:focus { outline: 2px solid #d86b9a; }
+        button { background: linear-gradient(90deg, #d86b9a, #a76bc9); color: white; border: 0;
+                 padding: 11px 26px; border-radius: 24px; font-size: 16px; cursor: pointer;
+                 font-family: inherit; }
+        button:hover { opacity: .88; }
+        .poruka { background: #eaf7ee; border: 1px solid #9fd3ad; border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+        .greska { background: #fdecef; border: 1px solid #e8a3b1; border-radius: 8px; padding: 6px 12px; margin-bottom: 14px; }
+        .greska p { margin: 6px 0; }
+        footer { text-align: center; color: #a0407a; padding: 10px 0 30px; font-size: 14px; }
+    </style>
 </head>
 <body>
     <header>
-        <h1>Cvećara Latica</h1>
+        <h1>🌸 Cvećara Latica 🌷</h1>
+        <p>Buketi za svaku priliku</p>
     </header>
     <nav>
         <a href="{{ url_for('pocetna') }}">Katalog buketa</a>
+        <a href="{{ url_for('nova_narudzbina') }}">Nova narudžbina</a>
+        <a href="{{ url_for('narudzbine') }}">Narudžbine</a>
     </nav>
     <main>
         {% for poruka in get_flashed_messages() %}
-            <p><strong>{{ poruka }}</strong></p>
+            <p class="poruka">{{ poruka }}</p>
         {% endfor %}
         {% block content %}{% endblock %}
     </main>
+    <footer>🌼 Cvećara Latica 🌼</footer>
 </body>
 </html>

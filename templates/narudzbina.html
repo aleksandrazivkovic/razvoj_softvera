@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Narudžbina {{ p.narudzbina.sifra_narudzbine }}{% endblock %}
+{% block content %}
+<h1>Narudžbina broj {{ p.narudzbina.sifra_narudzbine }}</h1>
+
+<p><strong>Status:</strong> {{ p.status.naziv_statusa }}</p>
+<p><strong>Klijent:</strong> {{ p.klijent.ime }} {{ p.klijent.prezime }}, tel. {{ p.klijent.telefon }}</p>
+<p><strong>Naručeno:</strong> {{ p.narudzbina.datum_narudzbine.strftime('%d.%m.%Y. %H:%M') }}</p>
+<p><strong>Isporuka:</strong> {{ p.narudzbina.termin_isporuke.strftime('%d.%m.%Y. %H:%M') }},
+   {{ p.narudzbina.adresa_isporuke }}</p>
+
+<table>
+    <thead>
+        <tr><th>Buket</th><th>Količina</th><th>Cena (RSD)</th><th>Iznos (RSD)</th></tr>
+    </thead>
+    <tbody>
+        {% for s in p.stavke %}
+        <tr>
+            <td>{{ s.naziv }}</td>
+            <td>{{ s.kolicina }}</td>
+            <td>{{ "%.2f" | format(s.cena) }}</td>
+            <td>{{ "%.2f" | format(s.iznos) }}</td>
+        </tr>
+        {% endfor %}
+        <tr><td colspan="3">Dostava</td><td>{{ "%.2f" | format(p.narudzbina.cena_dostave) }}</td></tr>
+        <tr><td colspan="3"><strong>Ukupno</strong></td><td><strong>{{ "%.2f" | format(p.ukupno) }}</strong></td></tr>
+    </tbody>
+</table>
+<p><a href="{{ url_for('narudzbine') }}">Nazad na sve narudžbine</a></p>
+{% endblock %}

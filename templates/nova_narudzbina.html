@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Nova narudžbina{% endblock %}
+{% block content %}
+<h1>Nova narudžbina</h1>
+
+{% if greske %}
+<div class="greska">
+    {% for g in greske %}
+        <p>{{ g }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('nova_narudzbina') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Ime
+        <input type="text" name="ime" value="{{ forma['ime'] }}" maxlength="50">
+    </label>
+    <label>Prezime
+        <input type="text" name="prezime" value="{{ forma['prezime'] }}" maxlength="50">
+    </label>
+    <label>Telefon
+        <input type="text" name="telefon" value="{{ forma['telefon'] }}" maxlength="30">
+    </label>
+    <label>Email (nije obavezan)
+        <input type="text" name="email" value="{{ forma['email'] }}" maxlength="100">
+    </label>
+    <label>Buket
+        <select name="buket">
+            <option value="">-- izaberite buket --</option>
+            {% for b in buketi %}
+            <option value="{{ b.sifra_buketa }}"
+                {% if forma['buket'] == b.sifra_buketa | string %}selected{% endif %}>
+                {{ b.naziv_buketa }} ({{ "%.2f" | format(b.cena) }} RSD)
+            </option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Količina
+        <input type="number" name="kolicina" value="{{ forma['kolicina'] }}" min="1" max="20">
+    </label>
+    <label>Termin isporuke
+        <input type="datetime-local" name="termin" value="{{ forma['termin'] }}">
+    </label>
+    <label>Adresa isporuke
+        <input type="text" name="adresa" value="{{ forma['adresa'] }}" maxlength="150">
+    </label>
+
+    <p>Dostava košta 400 RSD, a besplatna je za buket od 5.000 RSD naviše.
+       Isporuka je moguća najranije za 3 sata.</p>
+    <button type="submit">Pošalji narudžbinu</button>
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Narudžbine{% endblock %}
+{% block content %}
+<h1>Narudžbine</h1>
+<table>
+    <thead>
+        <tr><th>Broj</th><th>Klijent</th><th>Isporuka</th><th>Status</th><th>Ukupno (RSD)</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for p in redovi %}
+        <tr>
+            <td>{{ p.narudzbina.sifra_narudzbine }}</td>
+            <td>{{ p.klijent.ime }} {{ p.klijent.prezime }}</td>
+            <td>{{ p.narudzbina.termin_isporuke.strftime('%d.%m.%Y. %H:%M') }}</td>
+            <td>{{ p.status.naziv_statusa }}</td>
+            <td>{{ "%.2f" | format(p.ukupno) }}</td>
+            <td><a href="{{ url_for('narudzbina', narudzbina_id=p.narudzbina.sifra_narudzbine) }}">Detalji</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">Još nema narudžbina.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
