@@ -26,22 +26,29 @@
     <label>Email (nije obavezan)
         <input type="text" name="email" value="{{ forma['email'] }}" maxlength="100">
     </label>
-    <label>Buket
-        <select name="buket">
-            <option value="">-- izaberite buket --</option>
+    <h3>Izaberite buket (upišite količinu)</h3>
+    <table>
+        <thead>
+            <tr><th>Buket</th><th>Cena (RSD)</th><th>Količina</th></tr>
+        </thead>
+        <tbody>
             {% for b in buketi %}
-            <option value="{{ b.sifra_buketa }}"
-                {% if forma['buket'] == b.sifra_buketa | string %}selected{% endif %}>
-                {{ b.naziv_buketa }} ({{ "%.2f" | format(b.cena) }} RSD)
-            </option>
+            <tr>
+                <td>{{ b.naziv_buketa }}<br><small>{{ b.opis }}</small></td>
+                <td>{{ "%.2f" | format(b.cena) }}</td>
+                <td><input type="number" name="kolicina_{{ b.sifra_buketa }}"
+                           value="{{ forma['kolicine'][b.sifra_buketa] }}"
+                           min="0" max="20" placeholder="0"></td>
+            </tr>
             {% endfor %}
-        </select>
+        </tbody>
+    </table>
+    <br>
+    <label>Datum isporuke
+        <input type="date" name="datum" value="{{ forma['datum'] }}">
     </label>
-    <label>Količina
-        <input type="number" name="kolicina" value="{{ forma['kolicina'] }}" min="1" max="20">
-    </label>
-    <label>Termin isporuke
-        <input type="datetime-local" name="termin" value="{{ forma['termin'] }}">
+    <label>Vreme isporuke
+        <input type="time" name="vreme" value="{{ forma['vreme'] }}">
     </label>
     <label>Adresa isporuke
         <input type="text" name="adresa" value="{{ forma['adresa'] }}" maxlength="150">
