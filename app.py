@@ -28,6 +28,8 @@ db.init_app(app)
 CENA_DOSTAVE = 400              # RSD
 BESPLATNA_DOSTAVA_OD = 5000     # RSD, od ovog iznosa buketa dostava je besplatna
 MIN_SATI_DO_ISPORUKE = 3        # isporuka najranije za 3 sata
+POCETAK_ISPORUKE = 9           # isporuke se rade od 09:00
+KRAJ_ISPORUKE = 20             # do 20:00
 MAX_KOLICINA = 20               # najviše buketa u jednoj narudžbini
 
 # Šifre statusa iz baza/cvecara26.sql
@@ -145,6 +147,10 @@ def proveri_formu(forma, buketi):
         termin = datetime.strptime(forma["datum"] + " " + forma["vreme"], "%Y-%m-%d %H:%M")
         if termin < datetime.now() + timedelta(hours=MIN_SATI_DO_ISPORUKE):
             greske.append(f"Isporuka je moguća najranije za {MIN_SATI_DO_ISPORUKE} sata od sada.")
+        pocetak = termin.replace(hour=POCETAK_ISPORUKE, minute=0)
+        kraj = termin.replace(hour=KRAJ_ISPORUKE, minute=0)
+        if termin < pocetak or termin > kraj:
+            greske.append(f"Isporuke se rade od {POCETAK_ISPORUKE}:00 do {KRAJ_ISPORUKE}:00.")
     except ValueError:
         greske.append("Unesite ispravan datum i vreme isporuke.")
 

@@ -1,10 +1,48 @@
-# Latica – online poručivanje buketa
+# Cvećara Latica – online poručivanje buketa
 
-Studentski projekat iz Razvoja softvera (Flask + MariaDB). Obim: obrada narudžbina.
+Studentski projekat iz predmeta Razvoj softvera (Python/Flask, Jinja2, SQLAlchemy, MariaDB).
 
-## Pokretanje
-1. Pokrenuti MySQL (MariaDB) u XAMPP-u i otvoriti phpMyAdmin.
-2. Uvoziti `baza/cvecara26.sql` (kartica „Uvoz”). Fajl pravi bazu `cvecara26` sa probnim podacima.
+Aplikacija omogućava klijentima cvećare da poruče buket sa isporukom na adresu, a cvećari da prati narudžbine i zalihe cveća.
+
+## Obim projekta
+Implementiran je **proces 1: Obrada narudžbina** (8 od 15 tabela iz ER dijagrama):
+`klijent`, `buket`, `cvet`, `sastav_buketa`, `status`, `narudzbina`, `stavka_narudzbine`, `placanje`.
+
+Namerno izostavljeno: proces 2 (nabavka cveća od dobavljača) i prijava korisnika.
+Detaljno obrazloženje biće u dokumentu o obimu projekta.
+
+## Funkcionalnosti
+- [x] Katalog buketa (Read)
+- [x] Nova narudžbina sa više buketa, proverom unosa i rezervacijom cveća (Create)
+- [x] Pregled narudžbina i detalji jedne narudžbine (Read)
+- [ ] Plaćanje i promena statusa narudžbine (Update)
+- [ ] Otkazivanje narudžbine sa oslobađanjem zaliha i povraćajem novca
+- [ ] Brisanje neplaćene narudžbine (Delete)
+- [ ] Izmena kataloga buketa i zaliha cveća
+
+## Poslovna pravila
+- Isporuka je moguća najranije 3 sata od trenutka narudžbine.
+- Dostava košta 400 RSD; besplatna je kada zbir buketa iznosi 5.000 RSD ili više.
+- Najviše 20 komada jednog buketa u jednoj narudžbini.
+- Cveće se rezerviše pri narudžbini; narudžbina nije moguća ako nema dovoljno slobodnog cveća.
+- Klijent se prepoznaje po broju telefona.
+- Isporuke se rade svaki dan od 9:00 do 20:00.
+
+## Tehnologije
+Python 3, Flask, Flask-SQLAlchemy, PyMySQL, Flask-WTF (CSRF zaštita), Jinja2, MariaDB (XAMPP).
+
+## Struktura projekta
+```
+app.py                 rute i poslovna logika
+models.py              SQLAlchemy modeli (po jedan za svaku tabelu)
+templates/             Jinja2 šabloni (base.html je zajednički okvir)
+baza/cvecara26.sql     skripta koja pravi bazu i probne podatke
+requirements.txt       potrebni Python paketi
+```
+
+## Pokretanje (od nule)
+1. Pokrenuti **MySQL** u XAMPP Control Panel-u (Apache je potreban samo za phpMyAdmin).
+2. Otvoriti http://localhost/phpmyadmin/, kartica **Uvoz** (Import), izabrati `baza/cvecara26.sql` i kliknuti **Izvrši**. Skripta pravi bazu `cvecara26` sa probnim podacima.
 3. U terminalu, u folderu projekta:
    ```
    python -m pip install -r requirements.txt
@@ -12,4 +50,10 @@ Studentski projekat iz Razvoja softvera (Flask + MariaDB). Obim: obrada narudžb
    ```
 4. Otvoriti http://127.0.0.1:5000/
 
-(README se dopunjuje kako projekat napreduje.)
+Aplikacija se povezuje na MariaDB sa korisnikom `root` bez lozinke (podrazumevano XAMPP podešavanje). Ako je kod vas drugačije, izmeniti `URL.create(...)` na početku `app.py`.
+
+Ponovnim uvozom `baza/cvecara26.sql` baza se vraća na početno stanje (brišu se sve narudžbine).
+
+## Poznata ograničenja
+- Aplikacija nema prijavu korisnika: spisak narudžbina i detalji dostupni su svakome ko otvori adresu. Pretpostavka je da ih koristi cvećar na internom računaru.
+- Jedna narudžbina ima jednog klijenta i jedan termin isporuke.
