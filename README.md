@@ -15,7 +15,7 @@ Detaljno obrazloženje biće u dokumentu o obimu projekta.
 - [x] Katalog buketa (Read)
 - [x] Nova narudžbina sa više buketa, proverom unosa i rezervacijom cveća (Create)
 - [x] Pregled narudžbina i detalji jedne narudžbine (Read)
-- [ ] Plaćanje i promena statusa narudžbine (Update)
+- [x] Plaćanje i promena statusa narudžbine: Primljena → Plaćena → U pripremi → Isporučena (Update)
 - [ ] Otkazivanje narudžbine sa oslobađanjem zaliha i povraćajem novca
 - [ ] Brisanje neplaćene narudžbine (Delete)
 - [ ] Izmena kataloga buketa i zaliha cveća
@@ -27,6 +27,9 @@ Detaljno obrazloženje biće u dokumentu o obimu projekta.
 - Cveće se rezerviše pri narudžbini; narudžbina nije moguća ako nema dovoljno slobodnog cveća.
 - Klijent se prepoznaje po broju telefona.
 - Isporuke se rade svaki dan od 9:00 do 20:00.
+- Status se menja samo unapred, bez preskakanja koraka; plaćanje je moguće samo jednom.
+- Iznos plaćanja računa server (buketi + dostava), ne korisnik.
+- Pri isporuci se cveće skida sa stanja, a rezervacija se poništava.
 
 ## Tehnologije
 Python 3, Flask, Flask-SQLAlchemy, PyMySQL, Flask-WTF (CSRF zaštita), Jinja2, MariaDB (XAMPP).

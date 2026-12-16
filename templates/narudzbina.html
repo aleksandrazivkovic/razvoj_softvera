@@ -26,5 +26,45 @@
         <tr><td colspan="3"><strong>Ukupno</strong></td><td><strong>{{ "%.2f" | format(p.ukupno) }}</strong></td></tr>
     </tbody>
 </table>
+
+{% if p.placanja %}
+<h3>Plaćanje</h3>
+{% for pl in p.placanja %}
+<p>{{ pl.vrsta_placanja }}, {{ "%.2f" | format(pl.iznos) }} RSD,
+   {{ pl.datum_placanja.strftime('%d.%m.%Y. %H:%M') }}
+   {% if pl.broj_racuna %}(račun {{ pl.broj_racuna }}){% endif %}</p>
+{% endfor %}
+{% endif %}
+
+{% set status = p.narudzbina.sifra_statusa %}
+{% if status == 1 %}
+<h3>Plaćanje</h3>
+<form method="post" action="{{ url_for('placanje', narudzbina_id=p.narudzbina.sifra_narudzbine) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Vrsta plaćanja
+        <select name="vrsta_placanja">
+            <option value="">-- izaberite --</option>
+            {% for v in vrste %}
+            <option value="{{ v }}">{{ v }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Broj računa (nije obavezan)
+        <input type="text" name="broj_racuna" maxlength="30">
+    </label>
+    <button type="submit">Plati {{ "%.2f" | format(p.ukupno) }} RSD</button>
+</form>
+{% elif status == 2 %}
+<form method="post" action="{{ url_for('priprema', narudzbina_id=p.narudzbina.sifra_narudzbine) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Započni pripremu</button>
+</form>
+{% elif status == 3 %}
+<form method="post" action="{{ url_for('isporuka', narudzbina_id=p.narudzbina.sifra_narudzbine) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Označi kao isporučenu</button>
+</form>
+{% endif %}
+
 <p><a href="{{ url_for('narudzbine') }}">Nazad na sve narudžbine</a></p>
 {% endblock %}

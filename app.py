@@ -4,7 +4,7 @@ from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import URL
 from sqlalchemy.exc import SQLAlchemyError
 from models import (db, Status, Klijent, Cvet, Buket, SastavBuketa,
-                    Narudzbina, StavkaNarudzbine)
+                    Narudzbina, StavkaNarudzbine, Placanje)
 
 app = Flask(__name__)
 
@@ -31,6 +31,8 @@ MIN_SATI_DO_ISPORUKE = 3        # isporuka najranije za 3 sata
 POCETAK_ISPORUKE = 9           # isporuke se rade od 09:00
 KRAJ_ISPORUKE = 20             # do 20:00
 MAX_KOLICINA = 20               # najviše buketa u jednoj narudžbini
+
+VRSTE_PLACANJA = ["Kartica", "Uplata na račun", "Gotovina"]
 
 # Šifre statusa iz baza/cvecara26.sql
 PRIMLJENA = 1
@@ -70,9 +72,25 @@ def podaci_narudzbine(n):
         iznos_buketa = iznos_buketa + iznos
         stavke.append({"naziv": buket.naziv_buketa, "kolicina": s.kolicina,
                        "cena": s.cena, "iznos": iznos})
+    upit = db.select(Placanje).where(Placanje.sifra_narudzbine == n.sifra_narudzbine)
+    placanja = db.session.scalars(upit).all()
     return {"narudzbina": n, "klijent": klijent, "status": status,
             "stavke": stavke, "iznos_buketa": iznos_buketa,
-            "ukupno": iznos_buketa + n.cena_dostave}
+            "ukupno": iznos_buketa + n.cena_dostave, "placanja": placanja}
+
+
+def potrebno_cveca(n):
+    # Koliko kojeg cveća je potrebno za celu narudžbinu: {šifra cveta: količina}
+    potrebno = {}
+    upit = db.select(StavkaNarudzbine).where(
+        StavkaNarudzbine.sifra_narudzbine == n.sifra_narudzbine)
+    for stavka in db.session.scalars(upit).all():
+        upit_sastava = db.select(SastavBuketa).where(
+            SastavBuketa.sifra_buketa == stavka.sifra_buketa)
+        for deo in db.session.scalars(upit_sastava).all():
+            ranije = potrebno.get(deo.sifra_cveta, 0)
+            potrebno[deo.sifra_cveta] = ranije + deo.kolicina * stavka.kolicina
+    return potrebno
 
 
 # ---------- Katalog (READ) ----------
@@ -254,4 +272,76 @@ def narudzbine():
 @app.route("/narudzbina/<int:narudzbina_id>")
 def narudzbina(narudzbina_id):
     n = db.get_or_404(Narudzbina, narudzbina_id)
-    return render_template("narudzbina.html", p=podaci_narudzbine(n))
+    return render_template("narudzbina.html", p=podaci_narudzbine(n),
+                           vrste=VRSTE_PLACANJA)
+
+
+# ---------- Plaćanje i promena statusa (UPDATE) ----------
+# Dozvoljen je samo ovaj redosled: Primljena -> Plaćena -> U pripremi -> Isporučena.
+
+def nazad_na_narudzbinu(narudzbina_id):
+    return redirect(url_for("narudzbina", narudzbina_id=narudzbina_id), code=303)
+
+
+@app.route("/narudzbina/<int:narudzbina_id>/placanje", methods=["POST"])
+def placanje(narudzbina_id):
+    n = db.get_or_404(Narudzbina, narudzbina_id)
+    if n.sifra_statusa != PRIMLJENA:
+        flash("Narudžbina se može platiti samo dok je u statusu Primljena.")
+        return nazad_na_narudzbinu(narudzbina_id)
+
+    vrsta = request.form.get("vrsta_placanja", "")
+    broj_racuna = request.form.get("broj_racuna", "").strip()
+    if vrsta not in VRSTE_PLACANJA:
+        flash("Izaberite vrstu plaćanja.")
+        return nazad_na_narudzbinu(narudzbina_id)
+    if len(broj_racuna) > 30:
+        flash("Broj računa može imati najviše 30 znakova.")
+        return nazad_na_narudzbinu(narudzbina_id)
+
+    # Iznos računa server, a ne forma: klijent ne može da ga izmeni
+    iznos = podaci_narudzbine(n)["ukupno"]
+    db.session.add(Placanje(sifra_narudzbine=n.sifra_narudzbine,
+                            datum_placanja=datetime.now(), iznos=iznos,
+                            vrsta_placanja=vrsta,
+                            broj_racuna=broj_racuna or None))
+    n.sifra_statusa = PLACENA
+    if sacuvaj_promene():
+        flash("Plaćanje je evidentirano.")
+    else:
+        flash("Čuvanje nije uspelo. Pokušajte ponovo.")
+    return nazad_na_narudzbinu(narudzbina_id)
+
+
+@app.route("/narudzbina/<int:narudzbina_id>/priprema", methods=["POST"])
+def priprema(narudzbina_id):
+    n = db.get_or_404(Narudzbina, narudzbina_id)
+    if n.sifra_statusa != PLACENA:
+        flash("Pripremu je moguće započeti samo za plaćenu narudžbinu.")
+        return nazad_na_narudzbinu(narudzbina_id)
+    n.sifra_statusa = U_PRIPREMI
+    if sacuvaj_promene():
+        flash("Priprema je započeta.")
+    else:
+        flash("Čuvanje nije uspelo. Pokušajte ponovo.")
+    return nazad_na_narudzbinu(narudzbina_id)
+
+
+@app.route("/narudzbina/<int:narudzbina_id>/isporuka", methods=["POST"])
+def isporuka(narudzbina_id):
+    n = db.get_or_404(Narudzbina, narudzbina_id)
+    if n.sifra_statusa != U_PRIPREMI:
+        flash("Isporuku je moguće potvrditi samo za narudžbinu u pripremi.")
+        return nazad_na_narudzbinu(narudzbina_id)
+
+    # Cveće je utrošeno: smanjujemo stanje i skidamo rezervaciju
+    for sifra_cveta, potrebno in potrebno_cveca(n).items():
+        cvet = db.session.get(Cvet, sifra_cveta)
+        cvet.kolicina_na_stanju = cvet.kolicina_na_stanju - potrebno
+        cvet.rezervisana_kolicina = cvet.rezervisana_kolicina - potrebno
+    n.sifra_statusa = ISPORUCENA
+    if sacuvaj_promene():
+        flash("Narudžbina je isporučena.")
+    else:
+        flash("Čuvanje nije uspelo. Pokušajte ponovo.")
+    return nazad_na_narudzbinu(narudzbina_id)
