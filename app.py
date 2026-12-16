@@ -30,6 +30,7 @@ BESPLATNA_DOSTAVA_OD = 5000     # RSD, od ovog iznosa buketa dostava je besplatn
 MIN_SATI_DO_ISPORUKE = 3        # isporuka najranije za 3 sata
 POCETAK_ISPORUKE = 9           # isporuke se rade od 09:00
 KRAJ_ISPORUKE = 20             # do 20:00
+MIN_SATI_ZA_OTKAZIVANJE = 12   # otkazivanje najkasnije 12 sati pre isporuke
 MAX_KOLICINA = 20               # najviše buketa u jednoj narudžbini
 
 VRSTE_PLACANJA = ["Kartica", "Uplata na račun", "Gotovina"]
@@ -345,3 +346,68 @@ def isporuka(narudzbina_id):
     else:
         flash("Čuvanje nije uspelo. Pokušajte ponovo.")
     return nazad_na_narudzbinu(narudzbina_id)
+
+
+# ---------- Otkazivanje narudžbine (UPDATE) ----------
+
+@app.route("/narudzbina/<int:narudzbina_id>/otkazivanje", methods=["POST"])
+def otkazivanje(narudzbina_id):
+    n = db.get_or_404(Narudzbina, narudzbina_id)
+    if n.sifra_statusa not in (PRIMLJENA, PLACENA):
+        flash("Narudžbina se može otkazati samo dok je Primljena ili Plaćena.")
+        return nazad_na_narudzbinu(narudzbina_id)
+    if n.termin_isporuke - datetime.now() < timedelta(hours=MIN_SATI_ZA_OTKAZIVANJE):
+        flash(f"Otkazivanje nije moguće manje od {MIN_SATI_ZA_OTKAZIVANJE} sati pre isporuke.")
+        return nazad_na_narudzbinu(narudzbina_id)
+
+    # Rezervisano cveće se oslobađa
+    for sifra_cveta, potrebno in potrebno_cveca(n).items():
+        cvet = db.session.get(Cvet, sifra_cveta)
+        cvet.rezervisana_kolicina = cvet.rezervisana_kolicina - potrebno
+
+    # Ako je narudžbina plaćena, upisujemo povraćaj novca (negativan iznos)
+    if n.sifra_statusa == PLACENA:
+        iznos = podaci_narudzbine(n)["ukupno"]
+        db.session.add(Placanje(sifra_narudzbine=n.sifra_narudzbine,
+                                datum_placanja=datetime.now(), iznos=-iznos,
+                                vrsta_placanja="Povraćaj", broj_racuna=None))
+    n.sifra_statusa = OTKAZANA
+    if sacuvaj_promene():
+        flash("Narudžbina je otkazana.")
+    else:
+        flash("Čuvanje nije uspelo. Pokušajte ponovo.")
+    return nazad_na_narudzbinu(narudzbina_id)
+
+
+# ---------- Brisanje neplaćene narudžbine (DELETE) ----------
+# Briše se samo narudžbina koja je tek primljena i nema nijedno plaćanje.
+# Otkazane i plaćene narudžbine ostaju u bazi kao istorija.
+
+def moze_da_se_obrise(n):
+    upit = db.select(Placanje).where(Placanje.sifra_narudzbine == n.sifra_narudzbine)
+    nema_placanja = len(db.session.scalars(upit).all()) == 0
+    return n.sifra_statusa == PRIMLJENA and nema_placanja
+
+
+@app.route("/narudzbina/<int:narudzbina_id>/brisanje", methods=["GET", "POST"])
+def brisanje(narudzbina_id):
+    n = db.get_or_404(Narudzbina, narudzbina_id)
+    if not moze_da_se_obrise(n):
+        flash("Brisanje je moguće samo za neplaćenu narudžbinu u statusu Primljena.")
+        return nazad_na_narudzbinu(narudzbina_id)
+
+    if request.method == "POST":
+        # Rezervisano cveće se oslobađa; stavke se brišu zajedno sa narudžbinom
+        # (ON DELETE CASCADE u bazi)
+        for sifra_cveta, potrebno in potrebno_cveca(n).items():
+            cvet = db.session.get(Cvet, sifra_cveta)
+            cvet.rezervisana_kolicina = cvet.rezervisana_kolicina - potrebno
+        db.session.delete(n)
+        if sacuvaj_promene():
+            flash("Narudžbina je obrisana.")
+            return redirect(url_for("narudzbine"), code=303)
+        flash("Brisanje nije uspelo. Pokušajte ponovo.")
+        return nazad_na_narudzbinu(narudzbina_id)
+
+    # GET: stranica za potvrdu
+    return render_template("brisanje.html", p=podaci_narudzbine(n))

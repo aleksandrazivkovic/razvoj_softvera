@@ -66,5 +66,18 @@
 </form>
 {% endif %}
 
+{% if status == 1 or status == 2 %}
+<h3>Otkazivanje</h3>
+<p>Otkazivanje je moguće najkasnije 12 sati pre isporuke. Plaćeni iznos se vraća klijentu.</p>
+<form method="post" action="{{ url_for('otkazivanje', narudzbina_id=p.narudzbina.sifra_narudzbine) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Otkaži narudžbinu</button>
+</form>
+{% endif %}
+
+{% if status == 1 and not p.placanja %}
+<p><a href="{{ url_for('brisanje', narudzbina_id=p.narudzbina.sifra_narudzbine) }}">Obriši narudžbinu</a></p>
+{% endif %}
+
 <p><a href="{{ url_for('narudzbine') }}">Nazad na sve narudžbine</a></p>
 {% endblock %}

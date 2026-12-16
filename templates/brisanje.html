@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Brisanje narudžbine{% endblock %}
+{% block content %}
+<h1>Brisanje narudžbine broj {{ p.narudzbina.sifra_narudzbine }}</h1>
+<p>Da li ste sigurni da želite trajno da obrišete ovu narudžbinu?</p>
+<ul>
+    <li>Klijent: {{ p.klijent.ime }} {{ p.klijent.prezime }}</li>
+    <li>Isporuka: {{ p.narudzbina.termin_isporuke.strftime('%d.%m.%Y. %H:%M') }}</li>
+    <li>Ukupno: {{ "%.2f" | format(p.ukupno) }} RSD</li>
+</ul>
+<p>Rezervisano cveće biće oslobođeno. Ova radnja se ne može poništiti.</p>
+<form method="post" action="{{ url_for('brisanje', narudzbina_id=p.narudzbina.sifra_narudzbine) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Da, obriši</button>
+    <a href="{{ url_for('narudzbina', narudzbina_id=p.narudzbina.sifra_narudzbine) }}">Odustani</a>
+</form>
+{% endblock %}

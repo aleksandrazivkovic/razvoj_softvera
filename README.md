@@ -16,8 +16,8 @@ Detaljno obrazloženje biće u dokumentu o obimu projekta.
 - [x] Nova narudžbina sa više buketa, proverom unosa i rezervacijom cveća (Create)
 - [x] Pregled narudžbina i detalji jedne narudžbine (Read)
 - [x] Plaćanje i promena statusa narudžbine: Primljena → Plaćena → U pripremi → Isporučena (Update)
-- [ ] Otkazivanje narudžbine sa oslobađanjem zaliha i povraćajem novca
-- [ ] Brisanje neplaćene narudžbine (Delete)
+- [x] Otkazivanje narudžbine sa oslobađanjem zaliha i povraćajem novca (Update)
+- [x] Brisanje neplaćene narudžbine, uz stranicu za potvrdu (Delete)
 - [ ] Izmena kataloga buketa i zaliha cveća
 
 ## Poslovna pravila
@@ -29,6 +29,8 @@ Detaljno obrazloženje biće u dokumentu o obimu projekta.
 - Isporuke se rade svaki dan od 9:00 do 20:00.
 - Status se menja samo unapred, bez preskakanja koraka; plaćanje je moguće samo jednom.
 - Iznos plaćanja računa server (buketi + dostava), ne korisnik.
+- Otkazivanje je moguće samo za narudžbinu u statusu Primljena ili Plaćena, najkasnije 12 sati pre isporuke; rezervisano cveće se oslobađa, a za plaćenu narudžbinu se upisuje povraćaj (negativan iznos u tabeli `placanje`).
+- Briše se samo neplaćena narudžbina u statusu Primljena (npr. greškom napravljena). Plaćene i otkazane narudžbine ostaju kao istorija, a baza ne dozvoljava brisanje narudžbine koja ima plaćanje.
 - Pri isporuci se cveće skida sa stanja, a rezervacija se poništava.
 
 ## Tehnologije
