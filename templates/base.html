@@ -54,6 +54,8 @@
         <a href="{{ url_for('pocetna') }}">Katalog buketa</a>
         <a href="{{ url_for('nova_narudzbina') }}">Nova narudžbina</a>
         <a href="{{ url_for('narudzbine') }}">Narudžbine</a>
+        <a href="{{ url_for('buketi') }}">Upravljanje buketima</a>
+        <a href="{{ url_for('zalihe') }}">Zalihe cveća</a>
     </nav>
     <main>
         {% for poruka in get_flashed_messages() %}

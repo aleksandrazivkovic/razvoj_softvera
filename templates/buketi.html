@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Upravljanje buketima{% endblock %}
+{% block content %}
+<h1>Upravljanje buketima</h1>
+<table>
+    <thead>
+        <tr><th>Naziv</th><th>Opis</th><th>Cena (RSD)</th><th>U katalogu</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for b in buketi %}
+        <tr>
+            <td>{{ b.naziv_buketa }}</td>
+            <td>{{ b.opis }}</td>
+            <td>{{ "%.2f" | format(b.cena) }}</td>
+            <td>{% if b.aktivan %}Da{% else %}Ne{% endif %}</td>
+            <td>
+                <a href="{{ url_for('izmena_buketa', sifra_buketa=b.sifra_buketa) }}">Izmeni</a>
+                <form method="post" action="{{ url_for('aktivnost_buketa', sifra_buketa=b.sifra_buketa) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">{% if b.aktivan %}Skloni iz kataloga{% else %}Vrati u katalog{% endif %}</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p><small>Buketi se ne brišu, jer ih koriste postojeće narudžbine. Izmena cene ne menja već napravljene narudžbine.</small></p>
+{% endblock %}

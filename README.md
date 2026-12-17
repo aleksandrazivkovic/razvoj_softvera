@@ -18,7 +18,8 @@ Detaljno obrazloženje biće u dokumentu o obimu projekta.
 - [x] Plaćanje i promena statusa narudžbine: Primljena → Plaćena → U pripremi → Isporučena (Update)
 - [x] Otkazivanje narudžbine sa oslobađanjem zaliha i povraćajem novca (Update)
 - [x] Brisanje neplaćene narudžbine, uz stranicu za potvrdu (Delete)
-- [ ] Izmena kataloga buketa i zaliha cveća
+- [x] Izmena buketa (naziv, opis, cena), sklanjanje buketa iz kataloga i vraćanje u katalog (Update)
+- [x] Pregled zaliha cveća i dopuna zaliha (Read, Update)
 
 ## Poslovna pravila
 - Isporuka je moguća najranije 3 sata od trenutka narudžbine.
@@ -31,6 +32,8 @@ Detaljno obrazloženje biće u dokumentu o obimu projekta.
 - Iznos plaćanja računa server (buketi + dostava), ne korisnik.
 - Otkazivanje je moguće samo za narudžbinu u statusu Primljena ili Plaćena, najkasnije 12 sati pre isporuke; rezervisano cveće se oslobađa, a za plaćenu narudžbinu se upisuje povraćaj (negativan iznos u tabeli `placanje`).
 - Briše se samo neplaćena narudžbina u statusu Primljena (npr. greškom napravljena). Plaćene i otkazane narudžbine ostaju kao istorija, a baza ne dozvoljava brisanje narudžbine koja ima plaćanje.
+- Buket se ne briše, već se sklanja iz kataloga (`aktivan`); sklonjeni buket ne može da se poruči, a postojeće narudžbine ostaju netaknute. Izmena cene ne menja već napravljene narudžbine (cena se čuva u stavci narudžbine).
+- Dopuna zaliha: 1 do 1000 komada po jednom unosu.
 - Pri isporuci se cveće skida sa stanja, a rezervacija se poništava.
 
 ## Tehnologije
@@ -62,3 +65,5 @@ Ponovnim uvozom `baza/cvecara26.sql` baza se vraća na početno stanje (brišu s
 ## Poznata ograničenja
 - Aplikacija nema prijavu korisnika: spisak narudžbina i detalji dostupni su svakome ko otvori adresu. Pretpostavka je da ih koristi cvećar na internom računaru.
 - Jedna narudžbina ima jednog klijenta i jedan termin isporuke.
+- Novi buketi i njihov sastav (`sastav_buketa`) unose se direktno u bazu; aplikacija menja samo naziv, opis, cenu i prisustvo u katalogu.
+- Plaćanje je evidencija uplate (bez stvarne naplate karticom).

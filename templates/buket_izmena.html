@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Izmena buketa{% endblock %}
+{% block content %}
+<h1>Izmena buketa</h1>
+
+{% if greske %}
+<div class="greska">
+    {% for g in greske %}
+        <p>{{ g }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('izmena_buketa', sifra_buketa=buket.sifra_buketa) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Naziv
+        <input type="text" name="naziv" value="{{ forma['naziv'] }}" maxlength="80">
+    </label>
+    <label>Opis
+        <input type="text" name="opis" value="{{ forma['opis'] }}" maxlength="255">
+    </label>
+    <label>Cena (RSD)
+        <input type="text" name="cena" value="{{ forma['cena'] }}">
+    </label>
+    <button type="submit">Sačuvaj</button>
+    <a href="{{ url_for('buketi') }}">Odustani</a>
+</form>
+{% endblock %}

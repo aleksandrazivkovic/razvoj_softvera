@@ -31,6 +31,8 @@ MIN_SATI_DO_ISPORUKE = 3        # isporuka najranije za 3 sata
 POCETAK_ISPORUKE = 9           # isporuke se rade od 09:00
 KRAJ_ISPORUKE = 20             # do 20:00
 MIN_SATI_ZA_OTKAZIVANJE = 12   # otkazivanje najkasnije 12 sati pre isporuke
+MAX_DOPUNA = 1000              # najviše komada cveća u jednoj dopuni zaliha
+MAX_CENA = 100000              # najveća cena buketa (RSD)
 MAX_KOLICINA = 20               # najviše buketa u jednoj narudžbini
 
 VRSTE_PLACANJA = ["Kartica", "Uplata na račun", "Gotovina"]
@@ -411,3 +413,96 @@ def brisanje(narudzbina_id):
 
     # GET: stranica za potvrdu
     return render_template("brisanje.html", p=podaci_narudzbine(n))
+
+
+# ---------- Katalog buketa: izmena i uključivanje/isključivanje (UPDATE) ----------
+# Buket se ne briše (postojeće narudžbine ga koriste); samo se sklanja iz kataloga.
+
+@app.route("/buketi")
+def buketi():
+    upit = db.select(Buket).order_by(Buket.naziv_buketa)
+    return render_template("buketi.html", buketi=db.session.scalars(upit).all())
+
+
+@app.route("/buket/<int:sifra_buketa>/izmena", methods=["GET", "POST"])
+def izmena_buketa(sifra_buketa):
+    buket = db.get_or_404(Buket, sifra_buketa)
+    forma = {"naziv": buket.naziv_buketa, "opis": buket.opis or "",
+             "cena": f"{buket.cena:.2f}"}
+    greske = []
+    if request.method == "POST":
+        forma = {"naziv": request.form.get("naziv", "").strip(),
+                 "opis": request.form.get("opis", "").strip(),
+                 "cena": request.form.get("cena", "").strip().replace(",", ".")}
+        if not forma["naziv"]:
+            greske.append("Naziv je obavezno polje.")
+        elif len(forma["naziv"]) > 80:
+            greske.append("Naziv može imati najviše 80 znakova.")
+        else:
+            # Naziv mora biti jedinstven među ostalim buketima
+            upit = db.select(Buket).where(Buket.naziv_buketa == forma["naziv"],
+                                          Buket.sifra_buketa != buket.sifra_buketa)
+            if db.session.scalars(upit).all():
+                greske.append("Buket sa tim nazivom već postoji.")
+        if len(forma["opis"]) > 255:
+            greske.append("Opis može imati najviše 255 znakova.")
+        cena = None
+        try:
+            cena = float(forma["cena"])
+            if not 0 < cena <= MAX_CENA:
+                greske.append(f"Cena mora biti veća od 0 i najviše {MAX_CENA} RSD.")
+        except ValueError:
+            greske.append("Cena mora biti broj.")
+
+        if not greske:
+            buket.naziv_buketa = forma["naziv"]
+            buket.opis = forma["opis"] or None
+            buket.cena = cena
+            if sacuvaj_promene():
+                flash("Buket je izmenjen.")
+                return redirect(url_for("buketi"), code=303)
+            greske.append("Čuvanje nije uspelo. Pokušajte ponovo.")
+    return render_template("buket_izmena.html", buket=buket, forma=forma,
+                           greske=greske), (400 if greske else 200)
+
+
+@app.route("/buket/<int:sifra_buketa>/aktivnost", methods=["POST"])
+def aktivnost_buketa(sifra_buketa):
+    buket = db.get_or_404(Buket, sifra_buketa)
+    buket.aktivan = not buket.aktivan
+    if sacuvaj_promene():
+        if buket.aktivan:
+            flash(f"Buket „{buket.naziv_buketa}“ je vraćen u katalog.")
+        else:
+            flash(f"Buket „{buket.naziv_buketa}“ je sklonjen iz kataloga.")
+    else:
+        flash("Čuvanje nije uspelo. Pokušajte ponovo.")
+    return redirect(url_for("buketi"), code=303)
+
+
+# ---------- Zalihe cveća: pregled i dopuna (READ + UPDATE) ----------
+
+@app.route("/zalihe")
+def zalihe():
+    upit = db.select(Cvet).order_by(Cvet.naziv_cveta, Cvet.boja)
+    return render_template("zalihe.html", cvece=db.session.scalars(upit).all(),
+                           max_dopuna=MAX_DOPUNA)
+
+
+@app.route("/cvet/<int:sifra_cveta>/dopuna", methods=["POST"])
+def dopuna_zaliha(sifra_cveta):
+    cvet = db.get_or_404(Cvet, sifra_cveta)
+    try:
+        kolicina = int(request.form.get("kolicina", "").strip())
+    except ValueError:
+        flash("Količina mora biti ceo broj.")
+        return redirect(url_for("zalihe"), code=303)
+    if not 1 <= kolicina <= MAX_DOPUNA:
+        flash(f"Količina dopune mora biti od 1 do {MAX_DOPUNA}.")
+        return redirect(url_for("zalihe"), code=303)
+    cvet.kolicina_na_stanju = cvet.kolicina_na_stanju + kolicina
+    if sacuvaj_promene():
+        flash(f"Zaliha je dopunjena: {cvet.naziv_cveta} ({cvet.boja}) +{kolicina}.")
+    else:
+        flash("Čuvanje nije uspelo. Pokušajte ponovo.")
+    return redirect(url_for("zalihe"), code=303)

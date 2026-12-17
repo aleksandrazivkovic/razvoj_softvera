@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Zalihe cveća{% endblock %}
+{% block content %}
+<h1>Zalihe cveća</h1>
+<table>
+    <thead>
+        <tr><th>Cvet</th><th>Na stanju</th><th>Rezervisano</th><th>Slobodno</th><th>Dopuna</th></tr>
+    </thead>
+    <tbody>
+        {% for c in cvece %}
+        <tr>
+            <td>{{ c.naziv_cveta }} ({{ c.boja }})</td>
+            <td>{{ c.kolicina_na_stanju }}</td>
+            <td>{{ c.rezervisana_kolicina }}</td>
+            <td>{{ c.kolicina_na_stanju - c.rezervisana_kolicina }}</td>
+            <td>
+                <form method="post" action="{{ url_for('dopuna_zaliha', sifra_cveta=c.sifra_cveta) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="number" name="kolicina" min="1" max="{{ max_dopuna }}" placeholder="0">
+                    <button type="submit">Dopuni</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
