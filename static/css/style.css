@@ -1,0 +1,119 @@
+/* Zajednički izgled */
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #FCF8F6;
+    color: #3D3436;
+    font: 16px/1.55 Arial, sans-serif;
+}
+a { color: #914F5C; text-underline-offset: 4px; }
+a:hover { color: #64323d; }
+header { background: white; border-bottom: 1px solid #F5E4E5; }
+.traka, main { width: min(1120px, 92%); margin: auto; }
+.traka, nav, .cena, td form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.traka, .cena { justify-content: space-between; }
+.traka { padding: 16px 0; }
+.logo, h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; line-height: 1.2; }
+.logo { font-size: 36px; letter-spacing: -1px; text-decoration: none; }
+.logo span { color: #B76E79; }
+nav { gap: 4px; }
+nav a {
+    color: #3D3436;
+    padding: 9px 14px;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 24px;
+}
+nav a:hover, nav a[aria-current] { background: #F5E4E5; color: #783a49; }
+main { min-height: 70vh; overflow-wrap: anywhere; }
+h1 { font-size: clamp(32px, 4vw, 50px); margin: 42px 0 26px; }
+h3 { font-size: 25px; margin-bottom: 16px; }
+footer { text-align: center; color: #735e63; font-size: 14px; padding: 45px 10px; }
+button, .dugme {
+    display: inline-block;
+    background: #914F5C;
+    color: white;
+    font: 600 14px/1.4 Arial, sans-serif;
+    padding: 12px 20px;
+    text-decoration: none;
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+}
+button:hover, .dugme:hover { color: white; background: #713944; }
+:focus-visible { outline: 3px solid #71856D; outline-offset: 3px; }
+
+/* Katalog */
+.uvod { text-align: center; margin: 42px 0 34px; }
+.uvod p { color: #914F5C; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: bold; }
+.uvod h1 { margin: 0; }
+.katalog { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; }
+article {
+    width: calc((100% - 52px) / 3);
+    border-radius: 18px;
+    background: white;
+    overflow: hidden;
+    box-shadow: 0 5px 22px #63394110;
+}
+article img, .bez-slike { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.bez-slike { display: grid; place-items: center; background: #F5E4E5; color: #B76E79; font-size: 90px; }
+.opis { padding: 21px 23px; }
+h2 { margin: 0; font-size: 28px; }
+.opis p { margin: 6px 0 18px; color: #715f63; font-size: 15px; }
+.cena { border-top: 1px solid #F5E4E5; padding-top: 16px; }
+.cena strong { color: #52604e; }
+
+/* Forme i tabele */
+main > form, main > p, .greska { max-width: 780px; }
+main > form { background: white; padding: 24px; border-radius: 16px; margin-bottom: 16px; }
+label { display: block; font-weight: bold; font-size: 15px; margin-bottom: 16px; }
+input, select {
+    display: block;
+    margin-top: 6px;
+    padding: 11px;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #d9c6c6;
+    background: #fff;
+    border-radius: 8px;
+    font: 16px Arial, sans-serif;
+    color: #3D3436;
+}
+table {
+    display: block;
+    overflow-x: auto;
+    border-spacing: 0;
+    background: white;
+    border: 1px solid #eedcdc;
+    border-radius: 14px;
+    overflow-wrap: normal;
+}
+th, td { padding: 14px; text-align: left; width: 1%; }
+th { background: #F5E4E5; color: #713944; font-size: 14px; }
+td { border-top: 1px solid #f3e9e7; }
+td input { width: 84px; margin: 0; }
+td form { margin-top: 5px; }
+td button { font-size: 13px; padding: 9px 15px; white-space: nowrap; }
+.poruka, .greska { background: #f0f2ea; padding: 12px 18px; border-left: 4px solid #71856D; }
+.greska { background: #F5E4E5; border-color: #914F5C; margin-bottom: 18px; }
+.greska p { margin: 4px 0; }
+
+/* Manji ekrani */
+@media (max-width: 980px) {
+    .traka { flex-direction: column; }
+    nav { justify-content: center; }
+    article { width: calc((100% - 26px) / 2); }
+}
+@media (max-width: 680px) {
+    article { width: 100%; max-width: 440px; }
+    nav a { padding: 6px 9px; font-size: 13px; }
+    .uvod { margin: 30px 0 24px; }
+    main > form { padding: 14px; }
+    th, td { padding: 9px 7px; font-size: 14px; }
+    td input { width: 65px; padding: 7px; }
+}

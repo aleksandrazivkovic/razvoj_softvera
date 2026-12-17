@@ -1,22 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Katalog buketa{% endblock %}
 {% block content %}
-<h1>Katalog buketa</h1>
-<table>
-    <thead>
-        <tr><th>Naziv</th><th>Opis</th><th>Cena (RSD)</th></tr>
-    </thead>
-    <tbody>
-        {% for buket in buketi %}
-        <tr>
-            <td>{{ buket.naziv_buketa }}</td>
-            <td>{{ buket.opis }}</td>
-            <td>{{ "%.2f" | format(buket.cena) }}</td>
-        </tr>
+<div class="uvod">
+    <p>Cvećara Latica</p>
+    <h1>Buketi za svaku priliku</h1>
+</div>
+<div class="katalog">
+    {% for buket in buketi %}
+    <article>
+        {% if buket.sifra_buketa in [1, 2, 3, 4, 5] %}
+            <img src="{{ url_for('static', filename='images/' ~ buket.sifra_buketa ~ '.webp') }}"
+                 alt="{{ buket.naziv_buketa }}" width="508" height="508">
         {% else %}
-        <tr><td colspan="3">Trenutno nema buketa u katalogu.</td></tr>
-        {% endfor %}
-    </tbody>
-</table>
-<p><a href="{{ url_for('nova_narudzbina') }}">Naruči buket</a></p>
+            <div class="bez-slike" aria-hidden="true">❀</div>
+        {% endif %}
+        <div class="opis">
+            <h2>{{ buket.naziv_buketa }}</h2>
+            <p>{{ buket.opis or '' }}</p>
+            <div class="cena">
+                <strong>{{ ('%.2f' | format(buket.cena)) | replace('.', ',') }} RSD</strong>
+                <a class="dugme" href="{{ url_for('nova_narudzbina', buket=buket.sifra_buketa) }}"
+                   aria-label="Naruči buket {{ buket.naziv_buketa }}">Naruči &nbsp; →</a>
+            </div>
+        </div>
+    </article>
+    {% else %}
+        <p>Trenutno nema buketa u katalogu.</p>
+    {% endfor %}
+</div>
 {% endblock %}

@@ -26,7 +26,7 @@
     <label>Email (nije obavezan)
         <input type="text" name="email" value="{{ forma['email'] }}" maxlength="100">
     </label>
-    <h3>Izaberite buket (upišite količinu)</h3>
+    <h3>Buketi i količine</h3>
     <table>
         <thead>
             <tr><th>Buket</th><th>Cena (RSD)</th><th>Količina</th></tr>
@@ -37,7 +37,8 @@
                 <td>{{ b.naziv_buketa }}<br><small>{{ b.opis }}</small></td>
                 <td>{{ "%.2f" | format(b.cena) }}</td>
                 <td><input type="number" name="kolicina_{{ b.sifra_buketa }}"
-                           value="{{ forma['kolicine'][b.sifra_buketa] }}"
+                           aria-label="Količina za {{ b.naziv_buketa }}"
+                           value="{{ 1 if request.method == 'GET' and request.args.get('buket') | int == b.sifra_buketa else forma['kolicine'][b.sifra_buketa] }}"
                            min="0" max="20" placeholder="0"></td>
             </tr>
             {% endfor %}
@@ -54,7 +55,7 @@
         <input type="text" name="adresa" value="{{ forma['adresa'] }}" maxlength="150">
     </label>
 
-    <p>Dostava košta 400 RSD, a besplatna je za buket od 5.000 RSD naviše.
+    <p>Dostava košta 400 RSD, a besplatna je kada zbir cena buketa dostigne 5.000 RSD.
        Isporuka je moguća najranije za 3 sata od narudžbine, svaki dan od 9:00 do 20:00.</p>
     <button type="submit">Pošalji narudžbinu</button>
 </form>
